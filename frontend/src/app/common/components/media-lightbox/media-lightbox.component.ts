@@ -43,6 +43,7 @@ import {TagsService} from '../../services/tags.service';
 import {WorkspaceStateService} from '../../../services/workspace/workspace-state.service';
 import {MoveToFolderDialogComponent} from '../move-to-folder-dialog/move-to-folder-dialog.component';
 import {FolderService} from '../../services/folder.service';
+import {FEATURES} from '../../config/features';
 
 @Component({
   selector: 'app-media-lightbox',
@@ -77,7 +78,7 @@ export class MediaLightboxComponent
   }
 
   get showVtoButton(): boolean {
-    return this.isImage;
+    return FEATURES.virtualTryOn && this.isImage;
   }
   @Output() editClicked = new EventEmitter<number>();
   @Output() generateVideoClicked = new EventEmitter<{

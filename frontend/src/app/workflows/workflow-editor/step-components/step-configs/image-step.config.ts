@@ -19,13 +19,14 @@ import {NodeTypes} from '../../../workflow.models';
 import {StepConfig} from '../generic-step/step.model';
 import {LOOP_ENDING_OUTPUT} from './loop-step.config';
 import {OUTPUT_FOLDER_SETTING} from './output-folder-setting';
+import {FEATURES} from '../../../../common/config/features';
 
 export const IMAGE_MODE_OPTIONS = [
   {value: 'generate_image', label: 'Text to Image'},
   {value: 'edit_image', label: 'Edit Image / Inpainting'},
   {value: 'upscale_image', label: 'Image Upscaler'},
   {value: 'virtual_try_on', label: 'Virtual Try-On'},
-];
+].filter(o => FEATURES.virtualTryOn || o.value !== 'virtual_try_on');
 
 export const IMAGE_MODE_ALLOWED_INPUTS: Record<string, string[]> = {
   generate_image: ['prompt'],

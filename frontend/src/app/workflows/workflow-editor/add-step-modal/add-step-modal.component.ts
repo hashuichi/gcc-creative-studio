@@ -43,8 +43,7 @@ export class AddStepModalComponent {
     {
       type: 'image',
       label: 'Image',
-      description:
-        'Generates, edits, upscales, or applies virtual try-on to images.',
+      description: 'Generates, edits or upscales images.',
       icon: 'image',
     },
     {

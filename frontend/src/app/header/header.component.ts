@@ -24,6 +24,7 @@ import {BreakpointObserver, Breakpoints} from '@angular/cdk/layout';
 import {Subject} from 'rxjs';
 import {filter, takeUntil} from 'rxjs/operators';
 import {isPlatformBrowser} from '@angular/common';
+import {FEATURES} from '../common/config/features';
 
 @Component({
   selector: 'app-header',
@@ -62,6 +63,7 @@ export class HeaderComponent implements OnDestroy {
   private genMenuTimeout: ReturnType<typeof setTimeout> | null = null;
   isBrowser: boolean;
   isGalleryActive = false;
+  readonly features = FEATURES;
 
   constructor(
     public router: Router,

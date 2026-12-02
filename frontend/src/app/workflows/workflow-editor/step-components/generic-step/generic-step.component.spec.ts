@@ -306,7 +306,7 @@ describe('GenericStepComponent - Image Node Dynamic Mode Selection', () => {
     const modeSetting = component.getModeSetting();
     expect(modeSetting).toBeDefined();
     expect(modeSetting?.name).toBe('mode');
-    expect(modeSetting?.options?.length).toBe(4);
+    expect(modeSetting?.options?.length).toBe(IMAGE_MODE_OPTIONS.length);
   });
 
   it('should preset mode to edit_image for legacy edit_image step without explicit mode', () => {

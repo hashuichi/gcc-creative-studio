@@ -32,6 +32,7 @@ import {WorkflowListComponent} from './workflows/workflow-list/workflow-list.com
 import {WorkbenchComponent} from './workbench/workbench.component';
 import {UpscaleComponent} from './upscale/upscale.component';
 import {ProjectsComponent} from './projects/projects.component';
+import {FEATURES} from './common/config/features';
 
 const routes: Routes = [
   {path: 'login', component: LoginComponent},
@@ -42,7 +43,9 @@ const routes: Routes = [
     canActivate: [AuthGuardService],
   },
   {path: 'video', component: VideoComponent, canActivate: [AuthGuardService]},
-  {path: 'vto', component: VtoComponent, canActivate: [AuthGuardService]},
+  FEATURES.virtualTryOn
+    ? {path: 'vto', component: VtoComponent, canActivate: [AuthGuardService]}
+    : {path: 'vto', redirectTo: '/', pathMatch: 'full'},
   {path: 'audio', component: AudioComponent, canActivate: [AuthGuardService]},
   {
     path: 'workbench',
