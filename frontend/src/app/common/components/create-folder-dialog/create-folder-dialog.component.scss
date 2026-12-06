@@ -88,8 +88,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:focus {
-    border-color: #8ab4f8;
-    box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.25);
+    border-color: #ffab66;
+    box-shadow: 0 0 0 2px rgba(255, 171, 102, 0.25);
   }
 
   &.has-error {

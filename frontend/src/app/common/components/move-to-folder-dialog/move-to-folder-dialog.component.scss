@@ -36,8 +36,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(138, 180, 248, 0.15);
-  color: #8ab4f8;
+  background: rgba(255, 171, 102, 0.15);
+  color: #ffab66;
   flex-shrink: 0;
 
   mat-icon {
@@ -117,8 +117,8 @@
   }
 
   &.selected {
-    background: rgba(138, 180, 248, 0.2);
-    border: 1px solid rgba(138, 180, 248, 0.4);
+    background: rgba(255, 171, 102, 0.2);
+    border: 1px solid rgba(255, 171, 102, 0.4);
   }
 
   &.disabled {
@@ -146,7 +146,7 @@
 }
 
 .check-icon {
-  color: #8ab4f8;
+  color: #ffab66;
   font-size: 20px;
   width: 20px;
   height: 20px;

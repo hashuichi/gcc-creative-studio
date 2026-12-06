@@ -70,7 +70,7 @@ export class FolderCardComponent {
   }
 
   get folderColor(): string {
-    return this.folder?.color || '#8AB4F8';
+    return this.folder?.color || '#ffab66';
   }
 
   onDragStart(event: DragEvent): void {
@@ -100,7 +100,7 @@ export class FolderCardComponent {
         ghost.style.borderRadius = '20px';
         ghost.style.background = 'rgba(30, 31, 32, 0.95)';
         ghost.style.backdropFilter = 'blur(10px)';
-        ghost.style.border = '1px solid #8ab4f8';
+        ghost.style.border = '1px solid #ffab66';
         ghost.style.color = '#ffffff';
         ghost.style.fontSize = '12px';
         ghost.style.fontWeight = '600';

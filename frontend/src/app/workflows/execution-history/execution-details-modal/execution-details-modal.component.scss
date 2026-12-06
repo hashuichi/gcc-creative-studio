@@ -78,10 +78,10 @@ div {
   &.status-running,
   &.status-active,
   &.status-in-progress {
-    color: #8ab4f8;
+    color: #ffab66;
   }
   &.status-queued {
-    color: #a8c7fa;
+    color: #ffc999;
   }
   &.status-step-failed {
     color: #ffb74d;
@@ -224,7 +224,7 @@ div {
 
 /* Resume Input Override Form */
 .resume-form-card {
-  border-color: rgba(138, 180, 248, 0.35);
+  border-color: rgba(255, 171, 102, 0.35);
 
   .missing-inputs-alert {
     display: flex;
@@ -275,7 +275,7 @@ div {
 
       &:focus {
         outline: none;
-        border-color: #8ab4f8;
+        border-color: #ffab66;
       }
     }
 
@@ -356,7 +356,7 @@ div {
 
     .attempt-num {
       font-weight: 600;
-      color: #8ab4f8;
+      color: #ffab66;
     }
 
     .attempt-trigger {
@@ -415,12 +415,12 @@ div {
   &.status-active,
   &.status-running,
   &.status-in-progress {
-    background-color: rgba(138, 180, 248, 0.15);
-    color: #8ab4f8;
+    background-color: rgba(255, 171, 102, 0.15);
+    color: #ffab66;
   }
   &.status-queued {
-    background-color: rgba(168, 199, 250, 0.18);
-    color: #a8c7fa;
+    background-color: rgba(255, 201, 153, 0.18);
+    color: #ffc999;
   }
   &.status-step-failed {
     background-color: rgba(255, 183, 77, 0.18);

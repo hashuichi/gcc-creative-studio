@@ -31,15 +31,15 @@
 
   &.is-dragging {
     opacity: 0.4;
-    border: 2px dashed #8ab4f8;
+    border: 2px dashed #ffab66;
     transform: scale(0.97);
   }
 
   &.drag-over {
-    background: rgba(138, 180, 248, 0.2) !important;
-    border-color: #8ab4f8 !important;
+    background: rgba(255, 171, 102, 0.2) !important;
+    border-color: #ffab66 !important;
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 0 16px rgba(138, 180, 248, 0.4);
+    box-shadow: 0 0 16px rgba(255, 171, 102, 0.4);
 
     * {
       pointer-events: none;
@@ -55,8 +55,8 @@
 }
 
 .folder-card.selected {
-  background: rgba(138, 180, 248, 0.15);
-  border-color: #8ab4f8;
+  background: rgba(255, 171, 102, 0.15);
+  border-color: #ffab66;
 }
 
 .folder-content {

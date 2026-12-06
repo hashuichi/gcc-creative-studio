@@ -116,7 +116,7 @@
     }
 
     &.active {
-      background: rgba(59, 130, 246, 0.15) !important;
+      background: rgba(255, 115, 0, 0.15) !important;
     }
     
     &.opened {
@@ -336,7 +336,7 @@
         width: 100%;
         height: 100%;
         border-radius: 50%;
-        background: linear-gradient(45deg, #ff3b30, #34c759, #007aff, #ffcc00, #af52de);
+        background: linear-gradient(45deg, #ff3b30, #34c759, #ff7300, #ffcc00, #9b6e4b);
         display: flex;
         justify-content: center;
         align-items: center;
@@ -383,10 +383,10 @@
         background-color: rgba(255, 255, 255, 0.15) !important;
       }
       .mdc-slider__track--active_fill {
-        border-color: #3b82f6 !important;
+        border-color: #ff7300 !important;
       }
       .mdc-slider__thumb-knob {
-        background-color: #3b82f6 !important;
+        background-color: #ff7300 !important;
       }
     }
   }

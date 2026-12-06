@@ -137,7 +137,7 @@ export class MoveToFolderDialogComponent implements OnInit {
           id: null,
           name: 'Gallery Root (Top Level)',
           depth: 0,
-          color: '#8AB4F8',
+          color: '#ffab66',
           disabled: isCurrentRoot,
           disabledReason: isCurrentRoot ? 'Current location' : undefined,
         });

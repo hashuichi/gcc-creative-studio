@@ -17,7 +17,7 @@
 /*
  * Palette mirrors the workflow editor / execution details modal dark theme:
  * glass panels on #1e1e1e, rgba(255,255,255,0.1) borders, #e3e3e3 text,
- * #a0a0a0 secondary text and the Google blue (#8ab4f8) status accent.
+ * #a0a0a0 secondary text and the Google blue (#ffab66) status accent.
  * Editor-level variables (--card-bg, --border-color, --text-*) win if defined.
  */
 :host {
@@ -29,9 +29,9 @@
   --sidebar-muted: var(--text-secondary, #a0a0a0);
   --sidebar-hover: rgba(255, 255, 255, 0.06);
   --sidebar-inset: rgba(0, 0, 0, 0.2);
-  --sidebar-accent: #8ab4f8;
-  --sidebar-accent-soft: rgba(138, 180, 248, 0.15);
-  --sidebar-accent-border: rgba(138, 180, 248, 0.35);
+  --sidebar-accent: #ffab66;
+  --sidebar-accent-soft: rgba(255, 171, 102, 0.15);
+  --sidebar-accent-border: rgba(255, 171, 102, 0.35);
 
   /*
    * Full-height panel flush with the right edge. The editor header uses

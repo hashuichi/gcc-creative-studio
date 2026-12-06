@@ -136,7 +136,7 @@ export class TagsManagementDialogComponent implements OnInit {
   startEdit(tag: TagModel): void {
     this.editingTagId = tag.id;
     this.editName = tag.name;
-    this.editColor = tag.color || '#1D8DF8';
+    this.editColor = tag.color || '#ff7300';
   }
 
   cancelEdit(): void {

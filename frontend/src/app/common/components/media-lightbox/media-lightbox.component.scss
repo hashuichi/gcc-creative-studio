@@ -100,14 +100,14 @@
       }
 
       &.active {
-          border-color: #a0c4ff;
-          background: rgba(160, 196, 255, 0.2);
-          .audio-icon-wrapper { color: #a0c4ff; }
+          border-color: #ffc999;
+          background: rgba(255, 201, 153, 0.2);
+          .audio-icon-wrapper { color: #ffc999; }
       }
     }
 
     &.active {
-      border-color: #2d7cef; // or your theme's primary color
+      border-color: #ff7300; // or your theme's primary color
     }
 
     &:hover {
@@ -210,7 +210,7 @@
       }
 
       &.share-facebook:hover {
-        background-color: #1877f2;
+        background-color: #ff7300;
       }
       &.share-twitter:hover {
         background-color: #000000;
@@ -225,10 +225,10 @@
         background-color: #25d366;
       }
       &.share-linkedin:hover {
-        background-color: #0077b5;
+        background-color: #b85300;
       }
       &.share-telegram:hover {
-        background-color: #26a5e4;
+        background-color: #ff7300;
       }
     }
 
@@ -292,7 +292,7 @@
 
         &:hover {
             transform: scale(1.2);
-            color: #a0c4ff;
+            color: #ffc999;
         }
         mat-icon {
             width: 40px; height: 40px; font-size: 40px;
@@ -344,8 +344,8 @@
             font-size: 80px;
             width: 80px;
             height: 80px;
-            color: #a0c4ff;
-            filter: drop-shadow(0 0 15px rgba(160, 196, 255, 0.4));
+            color: #ffc999;
+            filter: drop-shadow(0 0 15px rgba(255, 201, 153, 0.4));
         }
     }
 

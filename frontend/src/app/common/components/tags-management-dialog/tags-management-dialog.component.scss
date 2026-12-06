@@ -79,7 +79,7 @@
     }
   
     &:focus-within {
-      border-color: #a8c7fa;
+      border-color: #ffc999;
       background: rgba(255, 255, 255, 0.08);
     }
   }
@@ -181,7 +181,7 @@
     outline: none;
 
     &:focus {
-      border-color: #a8c7fa;
+      border-color: #ffc999;
     }
   }
 
@@ -211,7 +211,7 @@
 
 .load-more-container {
   .load-more-btn {
-    color: #a8c7fa;
+    color: #ffc999;
     font-weight: 500;
 
     &:hover {

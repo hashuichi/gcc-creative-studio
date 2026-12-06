@@ -307,7 +307,7 @@ export class WorkflowEditorComponent implements OnInit, OnDestroy {
           ),
       );
     }
-    return '#63b3ed';
+    return '#ffab66';
   }
 
   selectedNodeId: string | null = null;

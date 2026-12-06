@@ -882,7 +882,7 @@ export class WorkbenchComponent implements OnInit, OnDestroy {
           duration: trimDuration,
           offset: trimOffset,
           trackIndex: 0,
-          color: '#3b82f6',
+          color: '#ff7300',
           mediaItemId: mediaItemId,
           sourceAssetId: sourceAssetId,
           first_frame_asset_ref: clip.first_frame_asset_ref || null,
@@ -1666,7 +1666,7 @@ export class WorkbenchComponent implements OnInit, OnDestroy {
   }
 
   getRandomColor() {
-    return '#3b82f6';
+    return '#ff7300';
   }
 
   getRandomHeight(seed: number) {

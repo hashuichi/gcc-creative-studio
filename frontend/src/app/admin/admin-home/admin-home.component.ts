@@ -337,7 +337,7 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const colors = d3
       .scaleOrdinal<string>()
       .domain(keys)
-      .range(['#3b82f6', '#ef4444', '#a855f7']); // Images = Blue, Videos = Red, Audio = Purple
+      .range(['#ff7300', '#ef4444', '#d2b799']); // Images = Blue, Videos = Red, Audio = Purple
 
     d3.select('body').selectAll('.media-chart-tooltip').remove();
     const tooltip = d3
@@ -489,7 +489,7 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const colors = d3
       .scaleOrdinal<string>()
       .domain(keys)
-      .range(['#3b82f6', '#f87171', '#8b5cf6']);
+      .range(['#ff7300', '#f87171', '#d2b799']);
 
     const stackedData = d3.stack<any>().keys(keys)(data);
 
@@ -619,7 +619,7 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const colors = d3
       .scaleOrdinal<string>()
       .domain(data.map(d => d.role))
-      .range(['#3b82f6', '#f87171', '#8b5cf6', '#fbbf24', '#4ade80']);
+      .range(['#ff7300', '#f87171', '#d2b799', '#fbbf24', '#4ade80']);
 
     const pie = d3.pie<AdminActiveRole>().value(d => d.count);
 
@@ -858,12 +858,12 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     gradient
       .append('stop')
       .attr('offset', '0%')
-      .attr('stop-color', '#6366f1')
+      .attr('stop-color', '#ffab66')
       .attr('stop-opacity', 0.4);
     gradient
       .append('stop')
       .attr('offset', '100%')
-      .attr('stop-color', '#6366f1')
+      .attr('stop-color', '#ffab66')
       .attr('stop-opacity', 0);
 
     svg
@@ -876,7 +876,7 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       .append('path')
       .datum(data)
       .attr('fill', 'none')
-      .attr('stroke', '#6366f1')
+      .attr('stroke', '#ffab66')
       .attr('stroke-width', 3)
       .attr('d', line);
 
@@ -887,7 +887,7 @@ export class AdminHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       .attr('cx', d => x(d.month)! + x.bandwidth() / 2)
       .attr('cy', d => y(d.count))
       .attr('r', 5)
-      .attr('fill', '#6366f1')
+      .attr('fill', '#ffab66')
       .style('opacity', 0.8);
 
     const hoverLine = svg

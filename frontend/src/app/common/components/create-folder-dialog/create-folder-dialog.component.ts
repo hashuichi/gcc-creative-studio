@@ -32,17 +32,17 @@ export interface CreateFolderDialogData {
 })
 export class CreateFolderDialogComponent implements OnInit {
   folderName = '';
-  selectedColor = '#8AB4F8';
+  selectedColor = '#ffab66';
   isEditMode = false;
 
   readonly colorOptions = [
-    '#8AB4F8', // Blue
-    '#C58AF9', // Purple
+    '#ffab66', // Blue
+    '#d2b799', // Purple
     '#F28B82', // Red/Coral
     '#FDD663', // Amber/Yellow
     '#81C995', // Green
-    '#78D9EC', // Cyan
-    '#FF8BCB', // Pink
+    '#ffab66', // Cyan
+    '#d2b799', // Pink
     '#9AA0A6', // Gray
   ];
 
@@ -55,7 +55,7 @@ export class CreateFolderDialogComponent implements OnInit {
     if (this.data.folder) {
       this.isEditMode = true;
       this.folderName = this.data.folder.name;
-      this.selectedColor = this.data.folder.color || '#8AB4F8';
+      this.selectedColor = this.data.folder.color || '#ffab66';
     }
   }
 

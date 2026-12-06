@@ -107,7 +107,7 @@
   // 2. The Magic: Stacked Backgrounds (Blue Edition)
   background-image:
     // Top Layer: Darker at top, Lighter at bottom
-    linear-gradient(180deg, rgba(11, 87, 208, 0.8) 0%, rgba(168, 225, 250, 0.52) 100%),
+    linear-gradient(180deg, rgba(255, 115, 0, 0.8) 0%, rgba(255, 201, 153, 0.52) 100%),
     // Border Layer: Uniform White/Transparent for balanced border width
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.4));
 
@@ -121,7 +121,7 @@
   // 5. Highlights & Glows
   box-shadow: 
     inset 0 1px 0 0 rgba(255, 255, 255, 0.423), // Subtle Top Highlight
-    0 4px 12px 0 rgba(26, 115, 232, 0.25); // Reduced Glow
+    0 4px 12px 0 rgba(255, 115, 0, 0.25); // Reduced Glow
 
   // Standard settings
   color: #fff !important;
@@ -159,13 +159,13 @@
     // Brighter on hover
     background-image:
       // Top Layer: Darker at top, Lighter at bottom
-      linear-gradient(180deg, rgba(11, 87, 208, 0.8) 0%, rgba(168, 225, 250, 0.52) 100%),
+      linear-gradient(180deg, rgba(255, 115, 0, 0.8) 0%, rgba(255, 201, 153, 0.52) 100%),
       // Border Layer: Uniform White/Transparent for balanced border width
       linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.4));
       
     box-shadow: 
       inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
-      0 6px 20px 0 rgba(26, 115, 232, 0.7);
+      0 6px 20px 0 rgba(255, 115, 0, 0.7);
   }
 
   &:disabled,

@@ -52,10 +52,10 @@ export const MAGNETIC_RELEASE_RADIUS = 64;
 export type PortShortType = 'IMG' | 'VID' | 'TXT' | 'AUD' | 'LOOP';
 
 export const PORT_TYPE_COLORS: Record<PortShortType, string> = {
-  IMG: '#d53f8c', // Pink
-  TXT: '#3182ce', // Blue
+  IMG: '#9b6e4b', // Pink
+  TXT: '#ff7300', // Blue
   VID: '#dd6b20', // Orange
-  AUD: '#805ad5', // Purple
+  AUD: '#9b6e4b', // Purple
   LOOP: '#2cb1a1', // Teal
 };
 

@@ -265,7 +265,7 @@
   position: absolute;
   width: 12px;
   height: 12px;
-  background-color: #63b3ed;
+  background-color: #ffab66;
   border-radius: 50%;
   cursor: crosshair;
   z-index: 10;
@@ -275,7 +275,7 @@
   top: 50%;
 
   &:hover {
-    background-color: #bee3f8;
+    background-color: #ffc999;
     transform: translateY(-50%) scale(1.2);
   }
 
@@ -461,7 +461,7 @@
     &:hover {
       border-color: var(--accent-color);
       color: var(--accent-color);
-      background: rgba(140, 92, 245, 0.1);
+      background: rgba(210, 183, 153, 0.1);
     }
   }
 }
@@ -524,9 +524,9 @@
 
 .selected-node {
   box-shadow:
-    0 0 15px 2px #63b3ed,
+    0 0 15px 2px #ffab66,
     0 10px 30px rgba(0, 0, 0, 0.3) !important;
-  border-color: #63b3ed !important;
+  border-color: #ffab66 !important;
 }
 
 .port-type-chip {
@@ -554,11 +554,11 @@
 
 .port-type-chip[data-type*='text'],
 .port-type-chip[data-type*='string'] {
-  background-color: #3182ce;
+  background-color: #ff7300;
 }
 .port-type-chip[data-type*='image'],
 .port-type-chip[data-type*='Image'] {
-  background-color: #d53f8c;
+  background-color: #9b6e4b;
 }
 .port-type-chip[data-type*='video'],
 .port-type-chip[data-type*='Video'] {
@@ -566,7 +566,7 @@
 }
 .port-type-chip[data-type*='audio'],
 .port-type-chip[data-type*='Audio'] {
-  background-color: #805ad5;
+  background-color: #9b6e4b;
 }
 .port-type-chip[data-type*='loop'] {
   background-color: hsl(173, 60%, 43%);
@@ -596,7 +596,7 @@
 }
 
 .magnetic-locked {
-  filter: drop-shadow(0 0 6px rgba(99, 179, 237, 0.8));
+  filter: drop-shadow(0 0 6px rgba(255, 171, 102, 0.8));
   transition:
     stroke 0.15s ease,
     stroke-width 0.15s ease;
@@ -605,18 +605,18 @@
 .definition-row.new-param-highlight {
   border-radius: 8px;
   padding: 4px;
-  box-shadow: 0 0 16px 2px rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.08);
+  box-shadow: 0 0 16px 2px rgba(255, 115, 0, 0.5);
+  background: rgba(255, 115, 0, 0.08);
   animation: new-param-highlight-pulse 1.25s ease-in-out infinite alternate;
 }
 
 @keyframes new-param-highlight-pulse {
   from {
-    box-shadow: 0 0 10px 1px rgba(56, 189, 248, 0.35);
-    background: rgba(56, 189, 248, 0.05);
+    box-shadow: 0 0 10px 1px rgba(255, 115, 0, 0.35);
+    background: rgba(255, 115, 0, 0.05);
   }
   to {
-    box-shadow: 0 0 20px 4px rgba(56, 189, 248, 0.75);
-    background: rgba(56, 189, 248, 0.14);
+    box-shadow: 0 0 20px 4px rgba(255, 115, 0, 0.75);
+    background: rgba(255, 115, 0, 0.14);
   }
 }

@@ -137,7 +137,7 @@ export class CopyToFolderDialogComponent implements OnInit {
           id: null,
           name: 'Gallery Root (Top Level)',
           depth: 0,
-          color: '#8AB4F8',
+          color: '#ffab66',
           disabled: false,
         });
 

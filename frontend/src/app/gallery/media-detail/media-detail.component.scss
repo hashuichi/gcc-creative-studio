@@ -28,7 +28,7 @@
     .mat-mdc-tab-group
     .mat-mdc-tab.mdc-tab--active
     .mdc-tab__text-label {
-    color: #2d7cef;
+    color: #ff7300;
   }
 
   ::ng-deep .mat-mdc-chip-action-label {
@@ -68,7 +68,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid #3186ff;
+      outline: 2px solid #ff7300;
       outline-offset: 1px;
     }
 

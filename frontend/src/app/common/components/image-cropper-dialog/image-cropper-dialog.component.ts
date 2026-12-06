@@ -110,9 +110,9 @@ export class ImageCropperDialogComponent implements AfterViewInit, OnDestroy {
     '#000000',
     '#ff3b30',
     '#34c759',
-    '#007aff',
+    '#ff7300',
     '#ffcc00',
-    '#af52de',
+    '#9b6e4b',
   ];
 
   canUndo = signal<boolean>(false);

@@ -15,8 +15,8 @@
  */
 
 // Brand palette (kept in sync with storyboard.component.scss).
-$cs-brand-blue: #3186ff;
-$cs-brand-violet: #8b5cf6;
+$cs-brand-blue: #ff7300;
+$cs-brand-violet: #d2b799;
 $cs-brand-coral: #f87171;
 $cs-brand-gradient: linear-gradient(
   90deg,
@@ -25,7 +25,7 @@ $cs-brand-gradient: linear-gradient(
   $cs-brand-coral 100%
 );
 $bg-surface: #262626;
-$glow-color: #5e99ff;
+$glow-color: #ffab66;
 
 :host {
   display: contents;

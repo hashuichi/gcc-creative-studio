@@ -41,7 +41,7 @@
     gap: 0.6rem;
 
     .title-icon {
-      color: #8ab4f8;
+      color: #ffab66;
       font-size: 1.4rem;
       width: 1.4rem;
       height: 1.4rem;
@@ -121,8 +121,8 @@
   .save-btn {
     background: linear-gradient(
       180deg,
-      rgba(11, 87, 208, 0.85) 0%,
-      rgba(79, 160, 255, 0.6) 100%
+      rgba(255, 115, 0, 0.85) 0%,
+      rgba(255, 171, 102, 0.6) 100%
     ) !important;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 9999px;
@@ -132,16 +132,16 @@
     align-items: center;
     gap: 0.4rem;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+    box-shadow: 0 4px 12px rgba(255, 115, 0, 0.25);
     transition: all 0.2s ease-in-out;
 
     &:hover:not([disabled]) {
       background: linear-gradient(
         180deg,
-        rgba(11, 87, 208, 0.95) 0%,
-        rgba(79, 160, 255, 0.75) 100%
+        rgba(255, 115, 0, 0.95) 0%,
+        rgba(255, 171, 102, 0.75) 100%
       ) !important;
-      box-shadow: 0 6px 18px rgba(26, 115, 232, 0.45);
+      box-shadow: 0 6px 18px rgba(255, 115, 0, 0.45);
     }
 
     &[disabled] {

@@ -104,7 +104,7 @@
         }
 
         .header-icon {
-          color: #00e5ff;
+          color: #ff7300;
           font-size: 20px;
           width: 20px;
           height: 20px;
@@ -113,8 +113,8 @@
         .progress-badge {
           font-size: 11px;
           font-weight: 700;
-          color: #00e5ff;
-          background: rgba(0, 229, 255, 0.12);
+          color: #ff7300;
+          background: rgba(255, 115, 0, 0.12);
           padding: 2px 8px;
           border-radius: 12px;
           border: none;
@@ -143,7 +143,7 @@
 
       .overall-progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #00e5ff 0%, #00e676 100%);
+        background: linear-gradient(90deg, #ff7300 0%, #00e676 100%);
         transition: width 0.3s ease-out;
       }
     }
@@ -306,11 +306,11 @@
               }
 
               &.status-preparing {
-                color: #38bdf8;
+                color: #ff7300;
               }
 
               &.status-finalizing {
-                color: #a855f7;
+                color: #d2b799;
               }
 
               &.status-completed {
@@ -345,14 +345,14 @@
 
                 .progress-bar-fill {
                   height: 100%;
-                  background: #00e5ff;
+                  background: #ff7300;
                   transition: width 0.2s ease-out;
                 }
               }
 
               .progress-pct-text {
                 font-weight: 600;
-                color: #00e5ff;
+                color: #ff7300;
                 font-size: 11px;
                 min-width: 32px;
                 text-align: right;

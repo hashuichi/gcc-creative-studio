@@ -306,12 +306,12 @@
         &.status-running,
         &.status-active,
         &.status-in-progress {
-          background-color: rgba(138, 180, 248, 0.15);
-          color: #8ab4f8;
+          background-color: rgba(255, 171, 102, 0.15);
+          color: #ffab66;
         }
         &.status-queued {
-          background-color: rgba(168, 199, 250, 0.16);
-          color: #a8c7fa;
+          background-color: rgba(255, 201, 153, 0.16);
+          color: #ffc999;
         }
         &.status-step-failed {
           background-color: rgba(255, 183, 77, 0.18);
@@ -347,9 +347,9 @@
       }
 
       .queue-position-badge {
-        background: rgba(168, 199, 250, 0.14);
-        border: 1px solid rgba(168, 199, 250, 0.3);
-        color: #a8c7fa;
+        background: rgba(255, 201, 153, 0.14);
+        border: 1px solid rgba(255, 201, 153, 0.3);
+        color: #ffc999;
       }
 
       .queue-reason-badge {
@@ -494,12 +494,12 @@
   &.status-active,
   &.status-running,
   &.status-in-progress {
-    background-color: rgba(138, 180, 248, 0.15);
-    color: #8ab4f8;
+    background-color: rgba(255, 171, 102, 0.15);
+    color: #ffab66;
   }
   &.status-queued {
-    background-color: rgba(168, 199, 250, 0.18);
-    color: #a8c7fa;
+    background-color: rgba(255, 201, 153, 0.18);
+    color: #ffc999;
   }
   &.status-step-failed {
     background-color: rgba(255, 183, 77, 0.18);

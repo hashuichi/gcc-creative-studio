@@ -55,9 +55,9 @@
   // Active track fill (glowing blue)
   .mdc-slider__track--active_fill {
     border-radius: 5px !important;
-    background: linear-gradient(90deg, #1A73E8 0%, #66B2FF 100%) !important; // Bright blue gradient
+    background: linear-gradient(90deg, #ff7300 0%, #ffab66 100%) !important; // Bright blue gradient
     border: none !important;
-    box-shadow: 0 0 8px rgba(26, 115, 232, 0.8) !important; // Blue glow
+    box-shadow: 0 0 8px rgba(255, 115, 0, 0.8) !important; // Blue glow
   }
 
   // Force the 48x48 thumb knob parent container to perfectly center vertically 
