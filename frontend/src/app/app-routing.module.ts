@@ -15,7 +15,7 @@
  */
 
 import {NgModule} from '@angular/core';
-import {RouterModule, Routes} from '@angular/router';
+import {Route, RouterModule, Routes} from '@angular/router';
 import {AdminAuthGuard} from './admin/admin-auth.guard';
 import {AudioComponent} from './audio/audio.component';
 import {AuthGuardService} from './common/services/auth.guard.service';
@@ -34,14 +34,36 @@ import {UpscaleComponent} from './upscale/upscale.component';
 import {ProjectsComponent} from './projects/projects.component';
 import {FEATURES} from './common/config/features';
 
+const WORKFLOW_ROUTES: Route = {
+  path: 'workflows',
+  canActivate: [AuthGuardService],
+  children: [
+    {path: '', component: WorkflowListComponent, pathMatch: 'full'},
+    {
+      path: 'new',
+      component: WorkflowEditorComponent,
+      canActivate: [AuthGuardService],
+    },
+    // Match the parameter names used in your WorkflowEditorComponent
+    {
+      path: 'edit/:workflowId',
+      component: WorkflowEditorComponent,
+      canActivate: [AuthGuardService],
+    },
+    {path: ':id/executions', component: ExecutionHistoryComponent},
+  ],
+};
+
 const routes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: '', component: HomeComponent, canActivate: [AuthGuardService]},
-  {
-    path: 'fun-templates',
-    component: FunTemplatesComponent,
-    canActivate: [AuthGuardService],
-  },
+  FEATURES.funTemplates
+    ? {
+        path: 'fun-templates',
+        component: FunTemplatesComponent,
+        canActivate: [AuthGuardService],
+      }
+    : {path: 'fun-templates', redirectTo: '/', pathMatch: 'full'},
   {path: 'video', component: VideoComponent, canActivate: [AuthGuardService]},
   FEATURES.virtualTryOn
     ? {path: 'vto', component: VtoComponent, canActivate: [AuthGuardService]}
@@ -92,25 +114,10 @@ const routes: Routes = [
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
     canActivate: [AdminAuthGuard],
   },
-  {
-    path: 'workflows',
-    canActivate: [AuthGuardService],
-    children: [
-      {path: '', component: WorkflowListComponent, pathMatch: 'full'},
-      {
-        path: 'new',
-        component: WorkflowEditorComponent,
-        canActivate: [AuthGuardService],
-      },
-      // Match the parameter names used in your WorkflowEditorComponent
-      {
-        path: 'edit/:workflowId',
-        component: WorkflowEditorComponent,
-        canActivate: [AuthGuardService],
-      },
-      {path: ':id/executions', component: ExecutionHistoryComponent},
-    ],
-  },
+  FEATURES.workflows
+    ? WORKFLOW_ROUTES
+    : // Also catches /workflows/new, /workflows/edit/1, ...
+      {path: 'workflows', redirectTo: '/', pathMatch: 'prefix'},
   {
     path: 'imagen-upscale',
     component: UpscaleComponent,

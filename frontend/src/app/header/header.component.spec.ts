@@ -28,6 +28,7 @@ import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {HeaderComponent} from './header.component';
 import {UserService} from '../common/services/user.service';
 import {AuthService} from '../common/services/auth.service';
+import {FEATURES} from '../common/config/features';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -272,6 +273,12 @@ describe('HeaderComponent', () => {
     }));
 
     it('should let the wrapper own hover: mouseleave on the open flyout must not close it', fakeAsync(() => {
+      // Both flyouts must render, whatever features this deployment hides.
+      (component as {features: typeof FEATURES}).features = {
+        ...FEATURES,
+        virtualTryOn: true,
+        funTemplates: true,
+      };
       component.isDesktop = false; // render .menu-items without hovering
       component.onGenEnter();
       component.onToolsEnter();
