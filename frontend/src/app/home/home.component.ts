@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {FEATURES} from '../common/config/features';
 import {HttpClient} from '@angular/common/http';
 import {
   AfterViewInit,
@@ -78,6 +79,7 @@ import {extractYouTubeVideoId} from '../utils/youtube.utils';
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly features = FEATURES;
   // --- Component State ---
   imagenDocuments: MediaItem | null = null;
   isLoading = false;
@@ -834,6 +836,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const payload: ImagenRequest = {
       ...this.searchRequest,
+      // Options hidden in this deployment are always sent as off, even if a
+      // saved session or template had them on.
+      ...(FEATURES.watermarkOption ? {} : {addWatermark: false}),
+      ...(FEATURES.googleSearch ? {} : {googleSearch: false}),
+      ...(FEATURES.enhancePrompt ? {} : {enhancePrompt: false}),
       negativePrompt: this.negativePhrases.join(', '),
       sourceMediaItems:
         this.currentMode === 'Ingredients to Image' &&

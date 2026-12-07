@@ -27,4 +27,10 @@ export const FEATURES = {
   funTemplates: true,
   /** Workflows: list, editor and execution history. */
   workflows: false,
+  /** Image page: the Watermark selector. Off means no watermark is added. */
+  watermarkOption: false,
+  /** Image page: the Google Search grounding toggle. Off means not used. */
+  googleSearch: false,
+  /** Image and video pages: the Enhance Prompt toggle. Off means not used. */
+  enhancePrompt: false,
 };

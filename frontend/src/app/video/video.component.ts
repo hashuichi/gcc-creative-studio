@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {FEATURES} from '../common/config/features';
 import {HttpClient} from '@angular/common/http';
 import {
   AfterViewInit,
@@ -84,6 +85,7 @@ import {NumPos} from '../common/components/flow-prompt-box/flow-prompt-box.compo
   styleUrl: './video.component.scss',
 })
 export class VideoComponent implements OnInit, AfterViewInit {
+  readonly features = FEATURES;
   // This observable will always reflect the current job's state
   activeVideoJob$: Observable<MediaItem | null>;
   public readonly JobStatus = JobStatus; // Expose enum to the template
@@ -753,6 +755,8 @@ export class VideoComponent implements OnInit, AfterViewInit {
 
     const payload: VeoRequest = {
       ...this.searchRequest,
+      // Hidden in this deployment: always sent as off.
+      ...(FEATURES.enhancePrompt ? {} : {enhancePrompt: false}),
       startImageAssetId:
         this.currentMode === 'Frames to Video' &&
         !this._input1IsVideo &&
