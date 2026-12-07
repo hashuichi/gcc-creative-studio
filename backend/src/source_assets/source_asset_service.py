@@ -33,6 +33,10 @@ from src.common.base_dto import (
 )
 from src.common.dto.pagination_response_dto import PaginationResponseDto
 from src.common.media_utils import (
+    VIDEO_THUMBNAIL_EXTENSION,
+    VIDEO_THUMBNAIL_MIME_TYPE,
+    create_image_thumbnail,
+    generate_image_thumbnail_from_gcs,
     extract_youtube_video_id,
     generate_thumbnail,
     get_video_dimensions,
@@ -324,8 +328,8 @@ class SourceAssetService:
                 if thumbnail_path:
                     thumbnail_gcs_uri = self.gcs_service.upload_file_to_gcs(
                         local_path=thumbnail_path,
-                        destination_blob_name=f"source_assets/{user.id}/{file_hash}/thumbnail.png",
-                        mime_type="image/png",
+                        destination_blob_name=f"source_assets/{user.id}/{file_hash}/thumbnail{VIDEO_THUMBNAIL_EXTENSION}",
+                        mime_type=VIDEO_THUMBNAIL_MIME_TYPE,
                     )
             elif is_audio:
                 # --- Audio Upload Logic ---
@@ -412,6 +416,15 @@ class SourceAssetService:
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         detail="Could not store the original asset.",
                     )
+
+                # Small preview for gallery cards, so they don't download the
+                # full-size PNG. Best effort: the asset works without it.
+                thumbnail_gcs_uri = await asyncio.to_thread(
+                    create_image_thumbnail,
+                    self.gcs_service,
+                    png_contents,
+                    original_gcs_uri,
+                )
 
                 if upscale_factor:
                     try:
@@ -611,13 +624,21 @@ class SourceAssetService:
             request_dto.gcs_uri.encode("utf-8")
         ).hexdigest()
 
+        thumbnail_gcs_uri = None
+        if content_type.startswith("image/"):
+            thumbnail_gcs_uri = await asyncio.to_thread(
+                generate_image_thumbnail_from_gcs,
+                self.gcs_service,
+                request_dto.gcs_uri,
+            )
+
         new_asset = SourceAssetModel(
             workspace_id=request_dto.workspace_id,
             user_id=current_user.id,
             aspect_ratio=final_aspect_ratio,
             original_gcs_uri=request_dto.gcs_uri,
             gcs_uri=request_dto.gcs_uri,
-            thumbnail_gcs_uri=None,
+            thumbnail_gcs_uri=thumbnail_gcs_uri,
             original_filename=request_dto.filename or "untitled",
             mime_type=mime_type_enum,
             file_hash=file_hash,
@@ -906,8 +927,8 @@ class SourceAssetService:
                 if thumbnail_path:
                     thumbnail_gcs_uri = self.gcs_service.upload_file_to_gcs(
                         local_path=thumbnail_path,
-                        destination_blob_name=f"source_assets/{user.id}/{file_hash}/thumbnail.png",
-                        mime_type="image/png",
+                        destination_blob_name=f"source_assets/{user.id}/{file_hash}/thumbnail{VIDEO_THUMBNAIL_EXTENSION}",
+                        mime_type=VIDEO_THUMBNAIL_MIME_TYPE,
                     )
             else:
                 # --- Image Upload & Upscale Logic ---
@@ -941,6 +962,13 @@ class SourceAssetService:
                     contents=png_contents,
                     decode=False,
                 )
+                if final_gcs_uri:
+                    thumbnail_gcs_uri = await asyncio.to_thread(
+                        create_image_thumbnail,
+                        self.gcs_service,
+                        png_contents,
+                        final_gcs_uri,
+                    )
 
             if not final_gcs_uri:
                 raise RuntimeError("Failed to upload processed asset.")

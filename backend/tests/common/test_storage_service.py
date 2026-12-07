@@ -19,7 +19,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 from google.api_core import exceptions
 
-from src.common.storage_service import GcsService
+from src.common.base_dto import MimeTypeEnum
+from src.common.storage_service import (
+    MEDIA_CACHE_CONTROL,
+    GcsService,
+    is_cacheable_media,
+)
 
 
 @pytest.fixture(name="gcs_service")
@@ -257,3 +262,49 @@ def test_store_to_gcs_decode_success(gcs_service):
 def test_store_to_gcs_invalid_type(gcs_service):
     res = gcs_service.store_to_gcs("folder", "file.txt", "text/plain", 123)
     assert res == ""
+
+
+def test_upload_bytes_to_gcs_sets_cache_header_for_media(gcs_service):
+    mock_blob = MagicMock(cache_control=None)
+    gcs_service.bucket.blob.return_value = mock_blob
+
+    gcs_service.upload_bytes_to_gcs(b"img", "thumb.webp", "image/webp")
+
+    assert mock_blob.cache_control == MEDIA_CACHE_CONTROL
+
+
+def test_upload_bytes_to_gcs_no_cache_header_for_other_types(gcs_service):
+    mock_blob = MagicMock(cache_control=None)
+    gcs_service.bucket.blob.return_value = mock_blob
+
+    gcs_service.upload_bytes_to_gcs(b"{}", "data.json", "application/json")
+
+    assert mock_blob.cache_control is None
+
+
+def test_store_to_gcs_sets_cache_header_for_enum_mime_type(gcs_service):
+    mock_blob = MagicMock(cache_control=None)
+    gcs_service.bucket.blob.return_value = mock_blob
+
+    gcs_service.store_to_gcs(
+        "folder", "a.png", MimeTypeEnum.IMAGE_PNG, b"png", decode=False
+    )
+
+    assert mock_blob.cache_control == MEDIA_CACHE_CONTROL
+
+
+@pytest.mark.parametrize(
+    ("mime_type", "expected"),
+    [
+        ("image/png", True),
+        ("video/mp4", True),
+        ("audio/mpeg", True),
+        (MimeTypeEnum.VIDEO_MP4, True),
+        ("application/pdf", False),
+        ("text/plain", False),
+        (None, False),
+        ("", False),
+    ],
+)
+def test_is_cacheable_media(mime_type, expected):
+    assert is_cacheable_media(mime_type) is expected

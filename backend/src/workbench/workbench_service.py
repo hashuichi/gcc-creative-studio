@@ -36,7 +36,11 @@ from src.common.base_dto import (
     MimeTypeEnum,
     AspectRatioEnum,
 )
-from src.common.media_utils import generate_thumbnail
+from src.common.media_utils import (
+    VIDEO_THUMBNAIL_EXTENSION,
+    VIDEO_THUMBNAIL_MIME_TYPE,
+    generate_thumbnail,
+)
 from src.common.schema.media_item_model import (
     AssetRoleEnum,
     JobStatusEnum,
@@ -167,8 +171,8 @@ def _process_timeline_in_background(
                                 thumbnail_gcs_uri = await asyncio.to_thread(
                                     gcs_service.upload_file_to_gcs,
                                     local_path=thumbnail_path,
-                                    destination_blob_name=f"thumbnails/{media_item_id}.png",
-                                    mime_type="image/png",
+                                    destination_blob_name=f"thumbnails/{media_item_id}{VIDEO_THUMBNAIL_EXTENSION}",
+                                    mime_type=VIDEO_THUMBNAIL_MIME_TYPE,
                                 )
 
                             update_data = {

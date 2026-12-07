@@ -142,9 +142,8 @@ class GalleryService:
             )
 
         tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url,
-                asset_doc.gcs_uri,
+            self.iam_signer_credentials.generate_presigned_url_async(
+                asset_doc.gcs_uri
             ),
         ]
 
@@ -152,9 +151,8 @@ class GalleryService:
         # This requires the SourceAsset model to have a `thumbnail_gcs_uri` field.
         if asset_doc.thumbnail_gcs_uri:
             tasks.append(
-                asyncio.to_thread(
-                    self.iam_signer_credentials.generate_presigned_url,
-                    asset_doc.thumbnail_gcs_uri,
+                self.iam_signer_credentials.generate_presigned_url_async(
+                    asset_doc.thumbnail_gcs_uri
                 ),
             )
 
@@ -190,9 +188,8 @@ class GalleryService:
 
         # Prepare tasks for both the main media and its thumbnail
         tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url,
-                parent_gcs_uri,
+            self.iam_signer_credentials.generate_presigned_url_async(
+                parent_gcs_uri
             ),
         ]
 
@@ -204,9 +201,8 @@ class GalleryService:
                 link.media_index
             ]
             tasks.append(
-                asyncio.to_thread(
-                    self.iam_signer_credentials.generate_presigned_url,
-                    parent_thumbnail_gcs_uri,
+                self.iam_signer_credentials.generate_presigned_url_async(
+                    parent_thumbnail_gcs_uri
                 ),
             )
 
@@ -232,9 +228,7 @@ class GalleryService:
 
         # 1. Create tasks for main media URLs
         main_url_tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url, uri
-            )
+            self.iam_signer_credentials.generate_presigned_url_async(uri)
             for uri in all_gcs_uris
             if uri
         ]
@@ -242,18 +236,14 @@ class GalleryService:
         # 1.5 Create tasks for original media URLs
         all_original_gcs_uris = item.original_gcs_uris or []
         original_url_tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url, uri
-            )
+            self.iam_signer_credentials.generate_presigned_url_async(uri)
             for uri in all_original_gcs_uris
             if uri
         ]
 
         # 2. Create tasks for thumbnail URLs
         thumbnail_tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url, uri
-            )
+            self.iam_signer_credentials.generate_presigned_url_async(uri)
             for uri in (item.thumbnail_uris or "")
             if uri
         ]
@@ -342,17 +332,13 @@ class GalleryService:
 
         # Create tasks
         url_tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url, uri
-            )
+            self.iam_signer_credentials.generate_presigned_url_async(uri)
             for uri in uris_to_sign
             if uri
         ]
 
         thumbnail_tasks = [
-            asyncio.to_thread(
-                self.iam_signer_credentials.generate_presigned_url, uri
-            )
+            self.iam_signer_credentials.generate_presigned_url_async(uri)
             for uri in thumbnail_uris_to_sign
             if uri
         ]

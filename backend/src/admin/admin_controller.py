@@ -16,6 +16,13 @@ from fastapi import APIRouter, Depends
 from src.auth.auth_guard import RoleChecker
 from src.users.user_model import UserRoleEnum
 from src.admin.admin_service import AdminService
+from src.common.base_dto import BaseDto
+from src.admin.thumbnail_backfill_service import (
+    DEFAULT_BATCH_SIZE,
+    BackfillBatchResult,
+    BackfillCursor,
+    ThumbnailBackfillService,
+)
 from src.admin.dto.admin_response_dto import (
     AdminOverviewStats,
     AdminMediaOverTime,
@@ -132,3 +139,22 @@ async def cleanup_stuck_jobs(admin_service: AdminService = Depends()):
     """
     count = await admin_service.cleanup_stuck_jobs()
     return {"message": f"Cleaned up {count} stuck jobs", "count": count}
+
+
+class BackfillPreviewsRequest(BaseDto):
+    """Body for one batch of the preview backfill."""
+
+    cursor: BackfillCursor | None = None
+    batch_size: int = DEFAULT_BATCH_SIZE
+
+
+@router.post("/backfill-previews", response_model=BackfillBatchResult)
+async def backfill_previews(
+    request: BackfillPreviewsRequest,
+    service: ThumbnailBackfillService = Depends(),
+):
+    """Creates small gallery previews for media stored before they existed.
+
+    Handles one batch; call again with the returned `cursor` until `done`.
+    """
+    return await service.run_batch(request.cursor, request.batch_size)

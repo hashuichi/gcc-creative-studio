@@ -49,6 +49,13 @@ def fixture_service():
     mock_user_repo = AsyncMock()
     mock_workspace_repo = AsyncMock()
     mock_iam_signer = MagicMock()
+    # The service signs through the pooled async method; route it to the sync
+    # mock so tests can keep configuring `generate_presigned_url`.
+    mock_iam_signer.generate_presigned_url_async = AsyncMock(
+        side_effect=lambda uri, *args: mock_iam_signer.generate_presigned_url(
+            uri, *args
+        )
+    )
     mock_workspace_auth = AsyncMock()
     mock_imagen_service = AsyncMock()
     mock_gcs_service = MagicMock()

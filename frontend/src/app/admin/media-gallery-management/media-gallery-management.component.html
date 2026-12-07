@@ -17,10 +17,21 @@
 <div class="p-6">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-3xl font-semibold">Media Gallery Management</h1>
-    <button mat-raised-button color="warn" (click)="cleanupStuckJobs()" matTooltip="Clear jobs in processing for more than 1 hour">
-      <mat-icon>cleaning_services</mat-icon>
-      <span>Clear Stuck Jobs</span>
-    </button>
+    <div class="flex items-center gap-3">
+      <button
+        mat-stroked-button
+        (click)="generateMissingPreviews()"
+        [disabled]="previewBackfillStatus !== null"
+        matTooltip="Create small previews for older images and videos so galleries load faster"
+      >
+        <mat-icon>photo_size_select_large</mat-icon>
+        <span>{{ previewBackfillStatus ?? 'Generate Missing Previews' }}</span>
+      </button>
+      <button mat-raised-button color="warn" (click)="cleanupStuckJobs()" matTooltip="Clear jobs in processing for more than 1 hour">
+        <mat-icon>cleaning_services</mat-icon>
+        <span>Clear Stuck Jobs</span>
+      </button>
+    </div>
   </div>
 
   <!-- Filter & Include Deleted -->

@@ -39,7 +39,11 @@ import {
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmationDialogComponent} from '../../common/components/confirmation-dialog/confirmation-dialog.component';
 import {MODEL_CONFIGS} from '../../common/config/model-config';
-import {AdminDashboardService} from '../../services/admin/admin-dashboard.service';
+import {
+  AdminDashboardService,
+  PreviewBackfillBatch,
+  PreviewBackfillCursor,
+} from '../../services/admin/admin-dashboard.service';
 
 @Component({
   selector: 'app-media-gallery-management',
@@ -60,6 +64,8 @@ export class MediaGalleryManagementComponent implements OnInit {
   ];
   dataSource = new MatTableDataSource<GalleryItem>();
   isLoading = true;
+  /** Progress text while previews are being rebuilt, null when idle. */
+  previewBackfillStatus: string | null = null;
   errorLoading: string | null = null;
 
   // Filters
@@ -293,5 +299,48 @@ export class MediaGalleryManagementComponent implements OnInit {
         }
       }
     });
+  }
+
+  async generateMissingPreviews() {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Generate missing previews',
+        message:
+          'Create small gallery previews for older images and videos so ' +
+          'galleries load faster. This can take a few minutes; keep this ' +
+          'page open until it finishes.',
+      },
+    });
+
+    const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (!confirmed) return;
+
+    let cursor: PreviewBackfillCursor | null = null;
+    let processed = 0;
+    let failed = 0;
+    this.previewBackfillStatus = 'Starting…';
+    try {
+      for (;;) {
+        const batch: PreviewBackfillBatch = await firstValueFrom(
+          this.adminDashboardService.backfillPreviews(cursor),
+        );
+        processed += batch.processed;
+        failed += batch.failed;
+        cursor = batch.cursor;
+        if (batch.done) break;
+        this.previewBackfillStatus = `${processed} done, ${batch.remaining} left`;
+      }
+      const skipped = failed ? ` (${failed} skipped, see backend logs)` : '';
+      handleSuccessSnackbar(
+        this.snackBar,
+        `Previews created for ${processed} items${skipped}.`,
+      );
+    } catch (err) {
+      console.error('Error generating previews:', err);
+      handleErrorSnackbar(this.snackBar, err, 'Generate previews');
+    } finally {
+      this.previewBackfillStatus = null;
+    }
   }
 }

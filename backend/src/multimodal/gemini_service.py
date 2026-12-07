@@ -495,6 +495,8 @@ class GeminiService:
                         resolved_mime_type = "image/png"
                     elif uri_lower.endswith((".jpg", ".jpeg")):
                         resolved_mime_type = "image/jpeg"
+                    elif uri_lower.endswith(".webp"):
+                        resolved_mime_type = "image/webp"
                     elif uri_lower.endswith(".mp4"):
                         resolved_mime_type = "video/mp4"
                     elif uri_lower.endswith((".wav", ".mp3", ".ogg")):

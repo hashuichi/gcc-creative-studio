@@ -14,36 +14,113 @@
 """Tests for Media Utils."""
 
 
+import io
+import shutil
+import subprocess
 from unittest.mock import MagicMock, patch
+
+import pytest
+from PIL import Image as PILImage
 
 from src.common.media_utils import (
     concatenate_videos,
     extract_youtube_video_id,
     format_api_error_message,
+    THUMBNAIL_MAX_SIZE,
+    create_image_thumbnail,
     generate_image_thumbnail_bytes,
     generate_image_thumbnail_from_gcs,
+    thumbnail_blob_name,
     generate_thumbnail,
     get_video_dimensions,
     get_youtube_aspect_ratio,
 )
 
 
-def test_generate_image_thumbnail_bytes_success():
-    with patch("src.common.media_utils.PILImage.open") as mock_open:
-        mock_img = MagicMock()
-        mock_open.return_value.__enter__.return_value = mock_img
+def _image_bytes(size, mode="RGB", fmt="PNG", color=(200, 100, 50)):
+    output = io.BytesIO()
+    PILImage.new(mode, size, color).save(output, format=fmt)
+    return output.getvalue()
 
-        # mock_img.save should write to output
-        def fake_save(output, format, **kwargs):
-            output.write(b"thumbdata")
 
-        mock_img.save.side_effect = fake_save
-        mock_img.mode = "RGB"
+def test_generate_image_thumbnail_bytes_is_small_webp():
+    big_png = _image_bytes((2048, 1024))
 
-        res = generate_image_thumbnail_bytes(b"fakebytes", "image/png")
+    res = generate_image_thumbnail_bytes(big_png, "image/png")
 
-        assert res == b"thumbdata"
-        mock_img.thumbnail.assert_called_once_with((512, 512))
+    with PILImage.open(io.BytesIO(res)) as thumb:
+        assert thumb.format == "WEBP"
+        # Fits the box and keeps the 2:1 aspect ratio.
+        assert thumb.size == (THUMBNAIL_MAX_SIZE, THUMBNAIL_MAX_SIZE // 2)
+    assert len(res) < len(big_png)
+
+
+def test_generate_image_thumbnail_bytes_keeps_transparency():
+    logo = _image_bytes((800, 800), mode="RGBA", color=(255, 0, 0, 0))
+
+    res = generate_image_thumbnail_bytes(logo)
+
+    with PILImage.open(io.BytesIO(res)) as thumb:
+        assert thumb.mode == "RGBA"
+        assert thumb.getpixel((10, 10))[3] == 0
+
+
+def test_generate_image_thumbnail_bytes_does_not_enlarge():
+    res = generate_image_thumbnail_bytes(_image_bytes((100, 80), fmt="JPEG"))
+
+    with PILImage.open(io.BytesIO(res)) as thumb:
+        assert thumb.size == (100, 80)
+
+
+def test_generate_image_thumbnail_bytes_applies_exif_rotation():
+    img = PILImage.new("RGB", (600, 300), (10, 20, 30))
+    exif = img.getexif()
+    exif[0x0112] = 6  # Orientation: rotate 90 degrees clockwise
+    output = io.BytesIO()
+    img.save(output, format="JPEG", exif=exif)
+
+    res = generate_image_thumbnail_bytes(output.getvalue())
+
+    with PILImage.open(io.BytesIO(res)) as thumb:
+        assert thumb.size == (256, THUMBNAIL_MAX_SIZE)  # portrait now
+
+
+def test_thumbnail_blob_name():
+    assert (
+        thumbnail_blob_name("gs://bucket/a/b/image.png")
+        == "a/b/image_thumbnail.webp"
+    )
+    assert thumbnail_blob_name("gs://bucket/image.jpg") == (
+        "image_thumbnail.webp"
+    )
+    assert thumbnail_blob_name("https://example.com/x.png") is None
+    assert thumbnail_blob_name("gs://bucket") is None
+
+
+def test_create_image_thumbnail_uploads_webp_beside_source():
+    mock_gcs = MagicMock()
+    mock_gcs.upload_bytes_to_gcs.return_value = (
+        "gs://bucket/a/img_thumbnail.webp"
+    )
+
+    res = create_image_thumbnail(
+        mock_gcs, _image_bytes((1000, 1000)), "gs://bucket/a/img.png"
+    )
+
+    assert res == "gs://bucket/a/img_thumbnail.webp"
+    thumb_bytes, blob_name, mime = mock_gcs.upload_bytes_to_gcs.call_args.args
+    assert (blob_name, mime) == ("a/img_thumbnail.webp", "image/webp")
+    with PILImage.open(io.BytesIO(thumb_bytes)) as thumb:
+        assert thumb.format == "WEBP"
+
+
+def test_create_image_thumbnail_invalid_image():
+    mock_gcs = MagicMock()
+    assert (
+        create_image_thumbnail(mock_gcs, b"not an image", "gs://b/x.png")
+        is None
+    )
+    mock_gcs.upload_bytes_to_gcs.assert_not_called()
 
 
 def test_generate_image_thumbnail_bytes_error():
@@ -57,7 +134,7 @@ def test_generate_image_thumbnail_from_gcs_success():
     mock_gcs = MagicMock()
     mock_gcs.download_bytes_from_gcs.return_value = b"fakeimage"
     mock_gcs.upload_bytes_to_gcs.return_value = (
-        "gs://bucket/image_thumbnail.png"
+        "gs://bucket/image_thumbnail.webp"
     )
 
     with patch(
@@ -71,11 +148,11 @@ def test_generate_image_thumbnail_from_gcs_success():
             "image/png",
         )
 
-        assert res == "gs://bucket/image_thumbnail.png"
+        assert res == "gs://bucket/image_thumbnail.webp"
         mock_gcs.upload_bytes_to_gcs.assert_called_once_with(
             b"fakethumb",
-            "image_thumbnail.png",
-            "image/png",
+            "image_thumbnail.webp",
+            "image/webp",
         )
 
 
@@ -96,8 +173,34 @@ def test_generate_thumbnail_video_success():
 
         res = generate_thumbnail("/tmp/video.mp4")
 
-        assert res == "/tmp/thumbnail_video.png"
+        assert res == "/tmp/thumbnail_video.jpg"
         mock_run.assert_called_once()
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_generate_thumbnail_video_is_scaled_jpeg(tmp_path):
+    video = tmp_path / "clip.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=orange:s=1920x1080:d=1",
+            "-pix_fmt",
+            "yuv420p",
+            "-y",
+            str(video),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+    res = generate_thumbnail(str(video))
+
+    with PILImage.open(res) as thumb:
+        assert thumb.format == "JPEG"
+        assert thumb.size == (THUMBNAIL_MAX_SIZE, 288)
 
 
 def test_generate_thumbnail_video_empty():

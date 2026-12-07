@@ -23,6 +23,7 @@ import re
 import subprocess
 
 from PIL import Image as PILImage
+from PIL import ImageOps as PILImageOps
 
 from google.api_core import exceptions
 
@@ -31,83 +32,129 @@ from src.common.storage_service import GcsService
 logger = logging.getLogger(__name__)
 
 
+# --- Thumbnails -------------------------------------------------------------
+# Gallery cards are at most a few hundred pixels wide, so thumbnails are capped
+# at 512px. Image thumbnails are WebP (small, and keeps transparency); video
+# thumbnails are JPEG frames because ffmpeg can always write JPEG.
+THUMBNAIL_MAX_SIZE = 512
+IMAGE_THUMBNAIL_MIME_TYPE = "image/webp"
+IMAGE_THUMBNAIL_EXTENSION = ".webp"
+VIDEO_THUMBNAIL_MIME_TYPE = "image/jpeg"
+VIDEO_THUMBNAIL_EXTENSION = ".jpg"
+_WEBP_QUALITY = 80
+
+
 def generate_image_thumbnail_bytes(
-    image_bytes: bytes, mime_type: str
+    image_bytes: bytes, mime_type: str | None = None
 ) -> bytes | None:
-    """Generates a thumbnail from image bytes using PIL.
+    """Generates a small WebP thumbnail from image bytes using PIL.
 
     Args:
         image_bytes: The raw bytes of the image.
-        mime_type: The mime type of the image (e.g., 'image/png', 'image/jpeg').
+        mime_type: The mime type of the source image. Kept for backwards
+            compatibility; the thumbnail is always WebP
+            (`IMAGE_THUMBNAIL_MIME_TYPE`).
 
     Returns:
         The raw bytes of the generated thumbnail, or None if it fails.
 
     """
+    del mime_type  # The output format does not depend on the input format.
     try:
         with PILImage.open(io.BytesIO(image_bytes)) as img:
-            # Convert to RGB if RGBA and saving as JPEG
-            if mime_type == "image/jpeg" and img.mode == "RGBA":
-                img = img.convert("RGB")
+            # Respect camera orientation so phone photos are not sideways.
+            img = PILImageOps.exif_transpose(img) or img
+            if img.mode not in ("RGB", "RGBA"):
+                has_alpha = img.mode in ("LA", "PA") or (
+                    img.mode == "P" and "transparency" in img.info
+                )
+                img = img.convert("RGBA" if has_alpha else "RGB")
 
-            img.thumbnail((512, 512))
+            img.thumbnail((THUMBNAIL_MAX_SIZE, THUMBNAIL_MAX_SIZE))
             output = io.BytesIO()
-
-            format_to_save = "PNG" if mime_type == "image/png" else "JPEG"
-            img.save(output, format=format_to_save, optimize=True)
+            img.save(output, format="WEBP", quality=_WEBP_QUALITY, method=4)
             return output.getvalue()
     except Exception as e:
         logger.error("Error generating image thumbnail: %s", e)
         return None
 
 
+def thumbnail_blob_name(gcs_uri: str) -> str | None:
+    """Returns the blob name to store the thumbnail of `gcs_uri` under.
+
+    `gs://bucket/a/b/image.png` -> `a/b/image_thumbnail.webp`.
+    """
+    if not gcs_uri or not gcs_uri.startswith("gs://"):
+        return None
+    parts = gcs_uri.split("/", 3)  # gs:, , bucket, blob_name
+    if len(parts) < 4 or not parts[3]:
+        return None
+    path = pathlib.PurePosixPath(parts[3])
+    name = f"{path.stem}_thumbnail{IMAGE_THUMBNAIL_EXTENSION}"
+    if str(path.parent) in ("", "."):
+        return name
+    return f"{path.parent}/{name}"
+
+
+def create_image_thumbnail(
+    gcs_service: GcsService,
+    image_bytes: bytes,
+    source_gcs_uri: str,
+) -> str | None:
+    """Builds a thumbnail from `image_bytes` and stores it next to the source.
+
+    Args:
+        gcs_service: The GcsService instance to upload with.
+        image_bytes: The raw bytes of the source image.
+        source_gcs_uri: The GCS URI of the source image; the thumbnail is
+            stored beside it (see `thumbnail_blob_name`).
+
+    Returns:
+        The GCS URI of the thumbnail, or None if it fails.
+
+    """
+    try:
+        blob_name = thumbnail_blob_name(source_gcs_uri)
+        if not blob_name or not image_bytes:
+            return None
+        thumbnail_bytes = generate_image_thumbnail_bytes(image_bytes)
+        if not thumbnail_bytes:
+            return None
+        return gcs_service.upload_bytes_to_gcs(
+            thumbnail_bytes,
+            blob_name,
+            IMAGE_THUMBNAIL_MIME_TYPE,
+        )
+    except Exception as e:
+        logger.error("Thumbnail generation failed: %s", e)
+        return None
+
+
 def generate_image_thumbnail_from_gcs(
     gcs_service: GcsService,
     gcs_uri: str,
-    mime_type: str,
+    mime_type: str | None = None,
 ) -> str | None:
     """Generates a thumbnail for the given GCS URI and uploads it.
 
     Args:
         gcs_service: The GcsService instance to use for download/upload.
         gcs_uri: The GCS URI of the source image.
-        mime_type: The mime type of the image.
+        mime_type: The mime type of the source image (unused; the thumbnail
+            is always WebP).
 
     Returns:
         The GCS URI of the generated thumbnail, or None if it fails.
 
     """
+    del mime_type
     try:
+        if not thumbnail_blob_name(gcs_uri):
+            return None
         image_bytes = gcs_service.download_bytes_from_gcs(gcs_uri)
         if not image_bytes:
             return None
-
-        thumbnail_bytes = generate_image_thumbnail_bytes(image_bytes, mime_type)
-        if not thumbnail_bytes:
-            return None
-
-        if not gcs_uri.startswith("gs://"):
-            return None
-
-        # gs://bucket/blob_name
-        parts = gcs_uri.split("/", 3)  # gs:, , bucket, blob_name
-        if len(parts) < 4:
-            return None
-        blob_name = parts[3]
-
-        path = pathlib.Path(blob_name)
-        # Use simple string manipulation to avoid path issues on different OS
-        # if needed, pathlib is generally fine.
-        new_blob_name = str(path.parent / f"{path.stem}_thumbnail{path.suffix}")
-        if path.parent == pathlib.Path():
-            new_blob_name = f"{path.stem}_thumbnail{path.suffix}"
-
-        return gcs_service.upload_bytes_to_gcs(
-            thumbnail_bytes,
-            new_blob_name,
-            mime_type,
-        )
-
+        return create_image_thumbnail(gcs_service, image_bytes, gcs_uri)
     except Exception as e:
         logger.error("Thumbnail generation failed: %s", e)
         return None
@@ -129,7 +176,7 @@ def generate_thumbnail(video_path: str) -> str | None:
     thumbnail_filename = (
         "thumbnail_"
         + os.path.splitext(os.path.basename(video_path))[0]
-        + ".png"
+        + VIDEO_THUMBNAIL_EXTENSION
     )
     thumbnail_path = os.path.join(
         os.path.dirname(video_path), thumbnail_filename
@@ -143,6 +190,14 @@ def generate_thumbnail(video_path: str) -> str | None:
         "00:00:00.000",  # Capture frame at 0 milisecond
         "-vframes",
         "1",
+        # Shrink to fit THUMBNAIL_MAX_SIZE (never enlarge), keep aspect ratio.
+        "-vf",
+        (
+            f"scale=w='min({THUMBNAIL_MAX_SIZE},iw)':h='min({THUMBNAIL_MAX_SIZE},ih)'"
+            ":force_original_aspect_ratio=decrease"
+        ),
+        "-q:v",
+        "3",  # JPEG quality (2 best .. 31 worst)
         "-y",  # Overwrite output file if it exists
         thumbnail_path,
     ]

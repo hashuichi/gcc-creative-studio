@@ -26,6 +26,29 @@ from src.config.config_service import config_service
 
 logger = logging.getLogger(__name__)
 
+# Media is served to browsers through signed URLs that stay the same for up to
+# an hour (see IamSignerCredentials), so browsers may reuse a file for that long
+# instead of re-downloading it. Nearly all media objects are written once; one
+# that is overwritten under the same name can show its old version for up to an
+# hour. "private" keeps shared caches/CDNs from storing them.
+MEDIA_CACHE_CONTROL = "private, max-age=3600"
+
+
+def is_cacheable_media(mime_type: str | None) -> bool:
+    """Whether objects of this mime type should carry MEDIA_CACHE_CONTROL."""
+    # MimeTypeEnum is a (str, Enum); use its value, not "MimeTypeEnum.X".
+    value = str(getattr(mime_type, "value", mime_type) or "")
+    return value.split("/", 1)[0] in (
+        "image",
+        "video",
+        "audio",
+    )
+
+
+def _apply_cache_control(blob: storage.Blob, mime_type: str | None) -> None:
+    if is_cacheable_media(mime_type):
+        blob.cache_control = MEDIA_CACHE_CONTROL
+
 
 class GcsService:
     """A service for interacting with Google Cloud Storage."""
@@ -102,6 +125,31 @@ class GcsService:
             logger.error("Failed to download bytes from '%s': %s", gcs_uri, e)
             return None
 
+    def set_cache_control(
+        self,
+        gcs_uri: str,
+        cache_control: str = MEDIA_CACHE_CONTROL,
+    ) -> bool:
+        """Sets the Cache-Control metadata of an existing object.
+
+        Returns:
+            True if the object now has `cache_control`, False on failure.
+
+        """
+        if not gcs_uri or not gcs_uri.startswith("gs://"):
+            return False
+        try:
+            bucket_name, blob_name = gcs_uri.replace("gs://", "").split("/", 1)
+            blob = self.client.bucket(bucket_name).blob(blob_name)
+            blob.cache_control = cache_control
+            blob.patch()
+            return True
+        except (ValueError, exceptions.GoogleAPIError) as e:
+            logger.warning(
+                "Could not set Cache-Control on '%s': %s", gcs_uri, e
+            )
+            return False
+
     def download_stream_from_gcs(self, gcs_uri: str):
         """Yields chunks of bytes from a GCS blob.
 
@@ -156,6 +204,7 @@ class GcsService:
             fresh_client = storage.Client(project=self.cfg.PROJECT_ID)
             bucket = fresh_client.bucket(self.bucket_name)
             blob = bucket.blob(destination_blob_name)
+            _apply_cache_control(blob, mime_type)
             blob.upload_from_filename(local_path, content_type=mime_type)
             return f"gs://{self.bucket_name}/{destination_blob_name}"
         except exceptions.NotFound:
@@ -186,6 +235,7 @@ class GcsService:
             fresh_client = storage.Client(project=self.cfg.PROJECT_ID)
             bucket = fresh_client.bucket(self.bucket_name)
             blob = bucket.blob(destination_blob_name)
+            _apply_cache_control(blob, mime_type)
             blob.upload_from_string(content_bytes, content_type=mime_type)
             return f"gs://{self.bucket_name}/{destination_blob_name}"
         except exceptions.NotFound:
@@ -246,6 +296,7 @@ class GcsService:
         logger.info("Destination %s", destination_blob_name)
         try:
             blob = self.bucket.blob(destination_blob_name)
+            _apply_cache_control(blob, mime_type)
 
             # Upload the file decoding it first
             if decode:

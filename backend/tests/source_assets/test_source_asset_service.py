@@ -40,10 +40,14 @@ def get_dummy_image_bytes():
 
 @pytest.fixture(name="mock_dependencies")
 def fixture_mock_dependencies():
+    gcs_service = MagicMock(bucket_name="bucket")
+    gcs_service.upload_bytes_to_gcs.side_effect = (
+        lambda _bytes, blob_name, _mime: f"gs://bucket/{blob_name}"
+    )
     return {
         "repo": AsyncMock(),
         "user_repo": AsyncMock(),
-        "gcs_service": MagicMock(bucket_name="bucket"),
+        "gcs_service": gcs_service,
         "iam_signer": MagicMock(),
         "imagen_service": AsyncMock(),
         "tags_repo": AsyncMock(),
@@ -148,6 +152,12 @@ async def test_upload_asset_success_image(
     )
     mock_dependencies["repo"].create.assert_called_once()
     mock_dependencies["gcs_service"].store_to_gcs.assert_called_once()
+
+    # A small WebP preview is stored next to the original for gallery cards.
+    created = mock_dependencies["repo"].create.call_args.args[0]
+    assert created.thumbnail_gcs_uri == "gs://bucket/asset_thumbnail.webp"
+    upload_args = mock_dependencies["gcs_service"].upload_bytes_to_gcs.call_args
+    assert upload_args.args[1:] == ("asset_thumbnail.webp", "image/webp")
 
 
 @pytest.mark.anyio

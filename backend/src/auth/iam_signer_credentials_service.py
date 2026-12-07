@@ -14,8 +14,11 @@
 """IAM Signer credentials provider for GCS."""
 
 
+import asyncio
 import datetime
 import logging
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from os import getenv
 
 from google.auth import credentials
@@ -40,13 +43,45 @@ class IamSignerCredentials(credentials.Signing):
     # Value: (url, expiry_timestamp)
     _url_cache: dict[tuple[str, int, str], tuple[str, datetime.datetime]] = {}
 
+    # API clients are expensive to create (each opens its own connection), and
+    # this class is instantiated per request, so they are shared per process.
+    _shared_iam_client: iam_credentials_v1.IAMCredentialsClient | None = None
+    _shared_storage_client: storage.Client | None = None
+    _clients_lock = threading.Lock()
+
+    # Each uncached URL needs a round trip to the IAM API. A gallery page signs
+    # dozens at once, so give them their own pool instead of asyncio's small
+    # default one (min(32, CPUs + 4) threads, i.e. 6 on Cloud Run with 2 CPUs).
+    _signing_executor = ThreadPoolExecutor(
+        max_workers=32,
+        thread_name_prefix="url-signer",
+    )
+
     def __init__(self):
         # 1. Create the custom credentials object for signing.
         self.service_account_email = getenv("SIGNING_SA_EMAIL", "")
-        self.iam_client = iam_credentials_v1.IAMCredentialsClient()
+        self.iam_client = self._get_iam_client()
         self._sa_path = (
             f"projects/-/serviceAccounts/{self.service_account_email}"
         )
+
+    @classmethod
+    def _get_iam_client(cls) -> iam_credentials_v1.IAMCredentialsClient:
+        if cls._shared_iam_client is None:
+            with cls._clients_lock:
+                if cls._shared_iam_client is None:
+                    cls._shared_iam_client = (
+                        iam_credentials_v1.IAMCredentialsClient()
+                    )
+        return cls._shared_iam_client
+
+    @classmethod
+    def _get_storage_client(cls) -> storage.Client:
+        if cls._shared_storage_client is None:
+            with cls._clients_lock:
+                if cls._shared_storage_client is None:
+                    cls._shared_storage_client = storage.Client()
+        return cls._shared_storage_client
 
     def _get_cached_url(
         self,
@@ -115,7 +150,7 @@ class IamSignerCredentials(credentials.Signing):
 
         try:
             # 2. Parse the GCS URI and create a blob object.
-            storage_client = storage.Client()
+            storage_client = self._get_storage_client()
             bucket_name, blob_name = gcs_uri.replace("gs://", "").split("/", 1)
             bucket = storage_client.bucket(bucket_name)
             blob = bucket.blob(blob_name)
@@ -139,6 +174,28 @@ class IamSignerCredentials(credentials.Signing):
                 "Error generating presigned URL for %s: %s", gcs_uri, e
             )
             return gcs_uri
+
+    async def generate_presigned_url_async(
+        self,
+        gcs_uri: str | None,
+        expiration_hours: int = 1,
+    ) -> str:
+        """Async `generate_presigned_url`, run on the dedicated signing pool.
+
+        Use this when signing many URLs at once (e.g. a gallery page).
+        """
+        if not gcs_uri or not gcs_uri.startswith("gs://"):
+            return gcs_uri or ""
+        cached_url = self._get_cached_url(gcs_uri, expiration_hours)
+        if cached_url:
+            return cached_url
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(
+            self._signing_executor,
+            self.generate_presigned_url,
+            gcs_uri,
+            expiration_hours,
+        )
 
     def generate_v4_upload_signed_url(
         self,
@@ -176,7 +233,7 @@ class IamSignerCredentials(credentials.Signing):
             return None, None
 
         try:
-            storage_client = storage.Client()
+            storage_client = self._get_storage_client()
             bucket = storage_client.bucket(bucket_name)
             blob = bucket.blob(destination_blob_name)
 

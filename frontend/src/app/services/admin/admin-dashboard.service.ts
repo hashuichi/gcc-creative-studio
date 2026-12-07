@@ -18,6 +18,19 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
+
+export interface PreviewBackfillCursor {
+  sourceAssetId: number;
+  mediaItemId: number;
+}
+
+export interface PreviewBackfillBatch {
+  processed: number;
+  failed: number;
+  done: boolean;
+  remaining: number;
+  cursor: PreviewBackfillCursor;
+}
 import {environment} from '../../../environments/environment';
 import {JobStatus} from '../../common/models/media-item.model';
 
@@ -147,6 +160,16 @@ export class AdminDashboardService {
         : '';
     return this.http.get<AdminMonthlyActiveUsers[]>(
       `${this.baseUrl}/active-users-monthly${params}`,
+    );
+  }
+
+  /** Rebuilds gallery previews for older media, one batch per call. */
+  backfillPreviews(
+    cursor: PreviewBackfillCursor | null,
+  ): Observable<PreviewBackfillBatch> {
+    return this.http.post<PreviewBackfillBatch>(
+      `${this.baseUrl}/backfill-previews`,
+      {cursor},
     );
   }
 
