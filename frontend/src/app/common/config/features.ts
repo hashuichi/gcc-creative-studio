@@ -23,8 +23,8 @@
 export const FEATURES = {
   /** Virtual Try-On page, its "Try-On" shortcut and the workflow Image mode. */
   virtualTryOn: false,
-  /** Fun Templates page (templates are still managed under Admin). */
-  funTemplates: false,
+  /** Templates page (sidebar button; templates are managed under Admin). */
+  funTemplates: true,
   /** Workflows: list, editor and execution history. */
   workflows: false,
 };

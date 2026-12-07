@@ -171,9 +171,32 @@
       </div>
     </div>
 
-    <!-- 4th: Tools Dropdown (Virtual Try-On, Fun Templates) -->
+    <!-- 4th: Templates -->
     <div
-      *ngIf="features.virtualTryOn || features.funTemplates"
+      *ngIf="features.funTemplates"
+      routerLink="/templates"
+      matTooltip="Templates"
+      matTooltipPosition="right"
+      class="cursor-pointer md:w-14 md:h-14 w-10 h-10 bg-blend-soft-light bg-white/40 rounded-[48px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] outline outline-1 outline-offset-[-1px] outline-stone-300/80 backdrop-blur-2xl inline-flex justify-start items-start gap-1.5 md:gap-2.5 overflow-hidden"
+    >
+      <div
+        *ngIf="router.isActive('/templates', true)"
+        class="flex-1 h-14 bg-gradient-to-r from-ksia-orange via-ksia-warm to-ksia-sunlit rounded-full blur-[3px] backdrop-blur-md"
+      ></div>
+      <div class="w-6 h-6 left-[9px] top-[9px] md:left-[16px] md:top-[16px] absolute overflow-hidden">
+        <button
+          matFab
+          aria-label="Templates"
+          class="cursor-pointer w-6 h-6 left-0 top-0 absolute text-center justify-center text-neutral-200 text-2xl"
+        >
+          <mat-icon svgIcon="fun-templates-icon"></mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5th: Tools Dropdown (Virtual Try-On) -->
+    <div
+      *ngIf="features.virtualTryOn"
       class="relative flex"
       (mouseenter)="onToolsEnter()"
       (mouseleave)="onToolsLeave()"
@@ -183,7 +206,7 @@
         class="cursor-pointer md:w-14 md:h-14 w-10 h-10 bg-blend-soft-light bg-white/40 rounded-[48px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] outline outline-1 outline-offset-[-1px] outline-stone-300/80 backdrop-blur-2xl inline-flex justify-start items-start gap-1.5 md:gap-2.5 overflow-hidden transition-colors duration-200"
       >
         <div
-          *ngIf="router.isActive('/fun-templates', true) || router.isActive('/vto', false)"
+          *ngIf="router.isActive('/vto', false)"
           class="flex-1 h-14 bg-gradient-to-r from-ksia-orange via-ksia-warm to-ksia-sunlit rounded-full blur-[3px] backdrop-blur-md"
         ></div>
         <div class="w-6 h-6 left-[9px] top-[9px] md:left-[16px] md:top-[16px] absolute overflow-hidden">
@@ -221,25 +244,10 @@
           </div>
         </div>
 
-        <div
-          *ngIf="features.funTemplates"
-          routerLink="/fun-templates"
-          class="cursor-pointer w-full h-12 bg-blend-soft-light bg-white/40 rounded-xl shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] outline outline-1 outline-offset-[-1px] outline-stone-300/80 backdrop-blur-2xl relative overflow-hidden flex items-center group hover:bg-white/50 transition-all"
-        >
-          <div
-            *ngIf="router.isActive('/fun-templates', true)"
-            class="absolute inset-0 bg-gradient-to-r from-ksia-orange via-ksia-warm to-ksia-sunlit opacity-80 blur-[3px] backdrop-blur-md"
-          ></div>
-
-          <div class="relative flex items-center px-4 w-full z-10">
-             <mat-icon svgIcon="fun-templates-icon" class="text-neutral-200 mr-3"></mat-icon>
-             <span class="text-neutral-200 font-medium text-sm whitespace-nowrap">Fun Templates</span>
-          </div>
-        </div>
       </div>
     </div>
 
-    <!-- 5th: Media Gallery -->
+    <!-- 6th: Media Gallery -->
     <div
       routerLink="/gallery"
       matTooltip="Media Gallery"
@@ -261,7 +269,7 @@
       </div>
     </div>
 
-    <!-- 6th: Admin -->
+    <!-- 7th: Admin -->
     <div
       routerLink="/admin"
       *ngIf="authService.isUserAdmin()"

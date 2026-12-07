@@ -59,11 +59,13 @@ const routes: Routes = [
   {path: '', component: HomeComponent, canActivate: [AuthGuardService]},
   FEATURES.funTemplates
     ? {
-        path: 'fun-templates',
+        path: 'templates',
         component: FunTemplatesComponent,
         canActivate: [AuthGuardService],
       }
-    : {path: 'fun-templates', redirectTo: '/', pathMatch: 'full'},
+    : {path: 'templates', redirectTo: '/', pathMatch: 'full'},
+  // Old address of the Templates page, kept so existing links still work.
+  {path: 'fun-templates', redirectTo: '/templates', pathMatch: 'full'},
   {path: 'video', component: VideoComponent, canActivate: [AuthGuardService]},
   FEATURES.virtualTryOn
     ? {path: 'vto', component: VtoComponent, canActivate: [AuthGuardService]}
